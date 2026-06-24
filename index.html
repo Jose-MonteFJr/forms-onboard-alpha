@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha Assessoria — Formulário de Onboarding</title>
+<meta name="description" content="Formulário de coleta de acessos e informações para configuração do seu negócio com a Alpha Assessoria.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<!-- jsPDF (geração de PDF). Funciona quando o arquivo está publicado/online. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root{
+  --ink:#16181E;
+  --ink-soft:#23262F;
+  --ink-2:#33373F;
+  --paper:#EDEEF0;
+  --card:#FFFFFF;
+  --line:#E3E4E8;
+  --line-2:#EDEEF0;
+  --muted:#6C707A;
+  --muted-2:#9A9EA8;
+  --text:#1B1D23;
+  --accent:#C8902C;
+  --accent-bright:#E0A636;
+  --accent-deep:#9E6F18;
+  --accent-soft:#F7EFDD;
+  --accent-tint:#FBF6EC;
+  --ok:#2E7D5B;
+  --ok-soft:#E7F2EC;
+  --danger:#C2412F;
+  --danger-soft:#FBECEA;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 1px 2px rgba(20,22,28,.04), 0 12px 34px -18px rgba(20,22,28,.22);
+  --shadow-card:0 1px 2px rgba(20,22,28,.05), 0 22px 60px -34px rgba(20,22,28,.35);
+  --ring:0 0 0 4px rgba(200,144,44,.22);
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(200,144,44,.10), transparent 60%),
+    radial-gradient(900px 500px at -5% 105%, rgba(22,24,30,.06), transparent 55%),
+    var(--paper);
+  color:var(--text);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+.font-display{font-family:'Bricolage Grotesque',sans-serif;}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+/* ---------- Layout shell ---------- */
+.shell{
+  max-width:1180px;
+  margin:0 auto;
+  padding:clamp(16px,3vw,40px);
+  display:grid;
+  grid-template-columns:320px 1fr;
+  gap:clamp(18px,2.4vw,34px);
+  align-items:start;
+}
+
+/* ---------- Brand rail (desktop) ---------- */
+.rail{
+  position:sticky;
+  top:clamp(16px,3vw,40px);
+  background:linear-gradient(180deg, var(--ink) 0%, #101218 100%);
+  color:#F4F2EC;
+  border-radius:var(--radius);
+  padding:26px 24px 22px;
+  box-shadow:var(--shadow-card);
+  overflow:hidden;
+}
+.rail::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(420px 200px at 110% -10%, rgba(224,166,54,.20), transparent 60%);
+  pointer-events:none;
+}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
+.brand-mark{
+  width:42px;height:42px;flex:0 0 auto;
+  border-radius:11px;
+  background:linear-gradient(150deg,var(--accent-bright),var(--accent-deep));
+  display:grid;place-items:center;
+  box-shadow:0 8px 22px -10px rgba(200,144,44,.8);
+}
+.brand-mark svg{width:24px;height:24px;display:block;}
+.brand-name{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px;letter-spacing:-.02em;line-height:1;}
+.brand-sub{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent-bright);font-weight:600;margin-top:5px;}
+
+.rail-tagline{
+  position:relative;z-index:1;
+  margin:22px 0 24px;
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:18px;font-weight:600;line-height:1.32;letter-spacing:-.01em;
+  color:#EDEAE2;
+}
+.rail-tagline b{color:var(--accent-bright);font-weight:700;}
+
+/* Vertical stepper */
+.stepper{position:relative;z-index:1;list-style:none;margin:0;padding:0;}
+.stepper li{
+  position:relative;
+  display:grid;grid-template-columns:30px 1fr;gap:13px;align-items:center;
+  padding:9px 0;
+  cursor:pointer;
+  color:#A7A9B2;
+  transition:color .2s ease;
+}
+.stepper li::before{ /* spine */
+  content:"";position:absolute;left:14px;top:-4px;bottom:-4px;width:2px;
+  background:rgba(255,255,255,.10);
+}
+.stepper li:first-child::before{top:50%;}
+.stepper li:last-child::before{bottom:50%;}
+.step-dot{
+  position:relative;z-index:1;
+  width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;
+  font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;
+  background:#1C1F27;border:1.5px solid rgba(255,255,255,.16);
+  color:#9A9EA8;transition:all .25s ease;
+}
+.step-label{font-size:13.5px;font-weight:500;letter-spacing:-.005em;}
+.stepper li.is-done{color:#D6D3CB;}
+.stepper li.is-done .step-dot{background:rgba(200,144,44,.16);border-color:rgba(224,166,54,.55);color:var(--accent-bright);}
+.stepper li.is-done::before{background:linear-gradient(var(--accent),var(--accent));}
+.stepper li.is-active{color:#FFFFFF;}
+.stepper li.is-active .step-dot{
+  background:linear-gradient(150deg,var(--accent-bright),var(--accent-deep));
+  border-color:transparent;color:#1A140A;
+  box-shadow:0 0 0 5px rgba(224,166,54,.16);
+}
+.stepper li.is-active .step-label{font-weight:600;}
+
+.rail-trust{
+  position:relative;z-index:1;
+  margin-top:24px;padding:14px 14px 15px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:var(--radius-sm);
+  display:flex;gap:11px;align-items:flex-start;
+}
+.rail-trust svg{flex:0 0 auto;margin-top:1px;}
+.rail-trust p{margin:0;font-size:12px;line-height:1.5;color:#C7C4BC;}
+
+/* ---------- Main column ---------- */
+.main{min-width:0;}
+
+/* Mobile top bar (hidden on desktop) */
+.topbar{display:none;}
+
+/* Progress meta */
+.progress-head{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:14px;gap:14px;
+}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--accent-deep);
+}
+.autosave{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;}
+.autosave .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft);}
+
+.progress-track{height:8px;border-radius:99px;background:#DFE1E5;overflow:hidden;}
+.progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-bright));transition:width .45s cubic-bezier(.4,0,.2,1);}
+
+/* Card */
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-card);
+  padding:clamp(22px,3.4vw,40px);
+  margin-top:16px;
+}
+.card-head{margin-bottom:22px;}
+.card-head h1{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-size:clamp(23px,3.2vw,30px);font-weight:700;letter-spacing:-.025em;
+  margin:6px 0 6px;line-height:1.1;
+}
+.card-head p{margin:0;color:var(--muted);font-size:15px;max-width:54ch;}
+
+/* Form grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0;}
+.field.col-2{grid-column:1 / -1;}
+.field label{font-size:13.5px;font-weight:600;color:#33373F;display:flex;align-items:center;gap:6px;}
+.req{color:var(--accent-deep);font-weight:700;}
+.hint{font-size:12.5px;color:var(--muted-2);font-weight:400;}
+
+.control{position:relative;}
+input,select,textarea{
+  width:100%;
+  font-family:inherit;font-size:15px;color:var(--text);
+  background:#FBFBFC;
+  border:1.5px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:12px 14px;
+  transition:border-color .18s ease, box-shadow .18s ease, background .18s ease;
+  appearance:none;
+}
+textarea{resize:vertical;min-height:92px;line-height:1.5;}
+input::placeholder,textarea::placeholder{color:#AFB2BB;}
+input:hover,select:hover,textarea:hover{border-color:#CFD1D7;}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--accent);background:#fff;box-shadow:var(--ring);
+}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236C707A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;padding-right:38px;cursor:pointer;
+}
+.has-pass input{padding-right:46px;}
+.toggle-pass{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:34px;height:34px;border:none;background:transparent;border-radius:9px;
+  display:grid;place-items:center;cursor:pointer;color:var(--muted);
+}
+.toggle-pass:hover{background:#F0F1F3;color:var(--ink);}
+.toggle-pass svg{width:18px;height:18px;pointer-events:none;}
+
+.field.invalid input,.field.invalid select,.field.invalid textarea{
+  border-color:var(--danger);background:var(--danger-soft);
+}
+.error-msg{font-size:12.5px;color:var(--danger);font-weight:500;display:none;align-items:center;gap:5px;}
+.field.invalid .error-msg{display:flex;}
+
+/* Sub-group header inside a card (Facebook / Instagram blocks) */
+.subgroup{
+  grid-column:1 / -1;
+  display:flex;align-items:center;gap:11px;
+  margin-top:6px;
+}
+.subgroup:first-child{margin-top:0;}
+.subgroup .ic{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--accent-tint);color:var(--accent-deep);
+}
+.subgroup .ic svg{width:19px;height:19px;}
+.subgroup h3{font-family:'Bricolage Grotesque',sans-serif;font-size:16px;font-weight:700;margin:0;letter-spacing:-.01em;}
+.subgroup .ln{flex:1;height:1px;background:var(--line-2);}
+
+/* Security inline note */
+.note{
+  grid-column:1 / -1;
+  display:flex;gap:12px;align-items:flex-start;
+  background:var(--accent-tint);
+  border:1px solid var(--accent-soft);
+  border-radius:var(--radius-sm);
+  padding:13px 15px;
+  margin-top:2px;
+}
+.note svg{flex:0 0 auto;color:var(--accent-deep);margin-top:1px;}
+.note p{margin:0;font-size:13px;line-height:1.5;color:#6b5a30;}
+.note b{color:var(--accent-deep);}
+
+/* Conditional reveal */
+.conditional{display:none;grid-column:1 / -1;}
+.conditional.show{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;animation:reveal .3s ease;}
+@keyframes reveal{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+
+/* Nav buttons */
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px;}
+.btn{
+  font-family:inherit;font-size:15px;font-weight:600;
+  border-radius:12px;padding:13px 22px;cursor:pointer;border:1.5px solid transparent;
+  display:inline-flex;align-items:center;gap:9px;justify-content:center;
+  transition:transform .12s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+  white-space:nowrap;
+}
+.btn:active{transform:translateY(1px);}
+.btn svg{width:18px;height:18px;}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:0 10px 24px -14px rgba(22,24,30,.8);}
+.btn-primary:hover{background:#000;box-shadow:0 14px 30px -14px rgba(22,24,30,.9);}
+.btn-ghost{background:#fff;color:var(--ink);border-color:var(--line);}
+.btn-ghost:hover{border-color:#CBCDD3;background:#FAFAFB;}
+.btn-ghost.is-hidden{visibility:hidden;}
+.btn-gold{background:linear-gradient(150deg,var(--accent-bright),var(--accent-deep));color:#1c1407;box-shadow:0 12px 26px -14px rgba(200,144,44,.9);}
+.btn-gold:hover{filter:brightness(1.04);}
+.btn:focus-visible{outline:none;box-shadow:var(--ring);}
+
+/* Steps visibility */
+.step-panel{display:none;}
+.step-panel.active{display:block;animation:fade .35s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+/* ---------- Review ---------- */
+.review-head{margin-bottom:6px;}
+.review-grid{display:grid;gap:14px;margin-top:18px;}
+.rev-card{
+  border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:16px 18px;background:#FCFCFD;
+}
+.rev-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px;}
+.rev-card-head h3{
+  font-family:'Bricolage Grotesque',sans-serif;font-size:15.5px;font-weight:700;margin:0;
+  display:flex;align-items:center;gap:9px;letter-spacing:-.01em;
+}
+.rev-card-head .num{
+  font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-deep);
+  background:var(--accent-tint);border-radius:6px;padding:2px 7px;font-weight:600;
+}
+.edit-link{
+  font-size:12.5px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--line);
+  border-radius:9px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  transition:all .15s ease;
+}
+.edit-link:hover{border-color:var(--accent);color:var(--accent-deep);}
+.edit-link svg{width:14px;height:14px;}
+.rev-rows{display:grid;grid-template-columns:minmax(170px,38%) 1fr;gap:6px 16px;font-size:13.5px;}
+.rev-rows dt{color:var(--muted);font-weight:500;}
+.rev-rows dd{margin:0;color:var(--text);font-weight:500;word-break:break-word;}
+.rev-rows dd.empty{color:var(--muted-2);font-style:italic;font-weight:400;}
+.rev-rows dd.secret{font-family:'JetBrains Mono',monospace;letter-spacing:.04em;}
+
+.send-panel{
+  margin-top:22px;padding:20px;border-radius:var(--radius-sm);
+  background:linear-gradient(180deg,#FBF8F1,#FFFFFF);
+  border:1px solid var(--accent-soft);
+}
+.send-panel h3{font-family:'Bricolage Grotesque',sans-serif;font-size:17px;margin:0 0 4px;font-weight:700;}
+.send-panel p{margin:0 0 16px;color:var(--muted);font-size:13.5px;}
+.send-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.send-grid .btn{width:100%;font-size:14.5px;padding:14px 16px;}
+
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;
+  box-shadow:0 18px 40px -16px rgba(0,0,0,.5);opacity:0;pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease;z-index:50;display:flex;align-items:center;gap:9px;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast svg{width:18px;height:18px;color:var(--accent-bright);}
+
+.footer-note{
+  text-align:center;margin:26px auto 8px;font-size:12px;color:var(--muted-2);
+  max-width:560px;
+}
+.restart{
+  background:none;border:none;color:var(--muted);font-size:12.5px;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;font-family:inherit;padding:4px;
+}
+.restart:hover{color:var(--danger);}
+
+/* ---------- Responsive ---------- */
+@media (max-width:920px){
+  .shell{grid-template-columns:1fr;padding:0 0 28px;}
+  .rail{display:none;}
+  .topbar{
+    display:block;position:sticky;top:0;z-index:30;
+    background:linear-gradient(180deg,var(--ink),#101218);
+    color:#fff;padding:14px clamp(16px,4vw,22px) 16px;
+    box-shadow:0 8px 24px -16px rgba(0,0,0,.6);
+  }
+  .topbar-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px;}
+  .topbar .brand-mark{width:34px;height:34px;border-radius:9px;}
+  .topbar .brand-mark svg{width:20px;height:20px;}
+  .topbar .brand-name{font-size:16px;}
+  .topbar .brand-sub{font-size:9px;letter-spacing:.22em;margin-top:3px;}
+  .topbar-meta{text-align:right;}
+  .topbar-meta .step-count{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--accent-bright);}
+  .topbar-meta .step-name{font-size:11px;color:#C7C4BC;margin-top:2px;max-width:140px;}
+  .seg-track{display:flex;gap:5px;}
+  .seg{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.16);transition:background .3s ease;}
+  .seg.done{background:var(--accent-bright);}
+  .seg.current{background:linear-gradient(90deg,var(--accent-bright),#fff);}
+  .main{padding:clamp(16px,4vw,22px);}
+  .progress-head{display:none;}
+  .progress-track{display:none;}
+  .card{margin-top:4px;}
+  .grid{grid-template-columns:1fr;}
+  .conditional.show{grid-template-columns:1fr;}
+  .send-grid{grid-template-columns:1fr;}
+  .rev-rows{grid-template-columns:1fr;gap:2px;}
+  .rev-rows dt{margin-top:7px;}
+  .nav .btn{flex:1;}
+}
+@media (max-width:420px){
+  .topbar-meta .step-name{display:none;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- ============ BRAND RAIL (desktop) ============ -->
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L3.5 20.5h3.7l1.5-3.4h6.6l1.5 3.4h3.7L12 3zm0 6.2l2.1 4.8H9.9L12 9.2z" fill="#1a140a"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Alpha</div>
+        <div class="brand-sub">Assessoria</div>
+      </div>
+    </div>
+
+    <p class="rail-tagline">Vamos preparar a presença digital do seu negócio. <b>Leva poucos minutos.</b></p>
+
+    <ol class="stepper" id="stepper"></ol>
+
+    <div class="rail-trust">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E0A636" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <p>Seus dados ficam salvos só neste dispositivo enquanto você preenche. Só são enviados quando <b>você</b> clicar em enviar.</p>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <!-- Mobile top bar -->
+    <div class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L3.5 20.5h3.7l1.5-3.4h6.6l1.5 3.4h3.7L12 3zm0 6.2l2.1 4.8H9.9L12 9.2z" fill="#1a140a"/></svg>
+          </div>
+          <div>
+            <div class="brand-name font-display">Alpha</div>
+            <div class="brand-sub">Assessoria</div>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <div class="step-count" id="mStepCount">Etapa 1 de 9</div>
+          <div class="step-name" id="mStepName">Dados do estabelecimento</div>
+        </div>
+      </div>
+      <div class="seg-track" id="segTrack"></div>
+    </div>
+
+    <div class="progress-head">
+      <span class="eyebrow" id="dEyebrow">Etapa 01 — Início</span>
+      <span class="autosave" id="autosave" style="opacity:0"><span class="dot"></span>Salvo automaticamente</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <form id="form" novalidate>
+
+      <!-- ===== STEP 1 ===== -->
+      <section class="step-panel active card" data-step="0">
+        <div class="card-head">
+          <span class="eyebrow">Etapa 01</span>
+          <h1 class="font-display">Dados do estabelecimento</h1>
+          <p>Comece com as informações básicas do seu negócio e de quem está preenchendo.</p>
+        </div>
+        <div class="grid">
+          <div class="field col-2" data-validate>
+            <label for="estab_nome">Nome do estabelecimento <span class="req">*</span></label>
+            <div class="control"><input id="estab_nome" type="text" required placeholder="Ex.: Cantina do Marco"></div>
+            <span class="error-msg">Preencha o nome do estabelecimento.</span>
+          </div>
+          <div class="field" data-validate>
+            <label for="resp_nome">Nome do responsável <span class="req">*</span></label>
+            <div class="control"><input id="resp_nome" type="text" required placeholder="Seu nome completo"></div>
+            <span class="error-msg">Informe o nome do responsável.</span>
+          </div>
+          <div class="field" data-validate>
+            <label for="resp_whats">WhatsApp do responsável <span class="req">*</span></label>
+            <div class="control"><input id="resp_whats" type="tel" inputmode="tel" required placeholder="(00) 00000-0000"></div>
+            <span class="error-msg">Informe um WhatsApp válido.</span>
+          </div>
+          <div class="field" data-validate data-type="email">
+            <label for="resp_email">E-mail do responsável <span class="req">*</span></label>
+            <div class="control"><input id="resp_email" type="email" required placeholder="voce@email.com"></div>
+            <span class="error-msg">Informe um e-mail válido.</span>
+          </div>
+          <div class="field" data-validate>
+            <label for="fran_nome">Nome do franqueado responsável <span class="req">*</span></label>
+            <div class="control"><input id="fran_nome" type="text" required placeholder="Quem cuida da sua conta na Alpha"></div>
+            <span class="error-msg">Informe o nome do franqueado.</span>
+          </div>
+          <div class="field" data-validate>
+            <label for="fran_contato">E-mail ou WhatsApp do franqueado <span class="req">*</span></label>
+            <div class="control"><input id="fran_contato" type="text" required placeholder="E-mail ou número do franqueado"></div>
+            <span class="hint">É para onde o formulário será enviado.</span>
+            <span class="error-msg">Informe o contato do franqueado.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STEP 2 ===== -->
+      <section class="step-panel card" data-step="1">
+        <div class="card-head">
+          <span class="eyebrow">Etapa 02</span>
+          <h1 class="font-display">Acessos de redes sociais</h1>
+          <p>Os acessos do Facebook e Instagram nos ajudam a gerenciar e impulsionar suas redes.</p>
+        </div>
+        <div class="grid">
+          <div class="note">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <p><b>Tranquilidade primeiro:</b> se preferir, você pode compartilhar senhas temporárias ou alterar as senhas após a configuração inicial.</p>
+          </div>
+
+          <div class="subgroup">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg></div>
+            <h3>Facebook</h3><div class="ln"></div>
+          </div>
+          <div class="field">
+            <label for="fb_login">Login</label>
+            <div class="control"><input id="fb_login" type="text" placeholder="E-mail, usuário ou telefone"></div>
+          </div>
+          <div class="field has-pass">
+            <label for="fb_senha">Senha</label>
+            <div class="control">
+              <input id="fb_senha" type="password" placeholder="••••••••" autocomplete="off">
+              <button type="button" class="toggle-pass" aria-label="Mostrar senha"></button>
+            </div>
+          </div>
+          <div class="field col-2">
+            <label for="fb_obs">Observações sobre o acesso</label>
+            <div class="control"><textarea id="fb_obs" placeholder="Ex.: precisa de aprovação no celular, autenticação em duas etapas, etc."></textarea></div>
+          </div>
+
+          <div class="subgroup">
+            <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></div>
+            <h3>Instagram</h3><div class="ln"></div>
+          </div>
+          <div class="field">
+            <label for="ig_login">Login</label>
+            <div class="control"><input id="ig_login" type="text" placeholder="@seu_usuario ou e-mail"></div>
+          </div>
+          <div class="field has-pass">
+            <label for="ig_senha">Senha</label>
+            <div class="control">
+              <input id="ig_senha" type="password" placeholder="••••••••" autocomplete="off">
+              <button type="button" class="toggle-pass" aria-label="Mostrar senha"></button>
+            </div>
+          </div>
+          <div class="field col-2">
+            <label for="ig_obs">Observações sobre o acesso</label>
+            <div class="control"><textarea id="ig_obs" placeholder="Ex.: conta vinculada ao Facebook, em duas etapas, etc."></textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STEP 3 ===== -->
+      <section class="step-panel card" data-step="2">
+        <div class="card-head">
+          <span class="eyebrow">Etapa 03</span>
+          <h1 class="font-display">Cardápio digital</h1>
+          <p>Se você usa um cardápio online, informe os dados para mantermos tudo atualizado.</p>
+        </div>
+        <div class="grid">
+          <div class="field col-2">
+            <label for="card_possui">Você possui cardápio digital?</label>
+            <div class="control"><select id="card_possui">
+              <option value="">Selecione</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+            </select></div>
+          </div>
+
+          <div class="conditional" id="cardapioFields">
+            <div class="field">
+              <label for="card_plataforma">Plataforma</label>
+              <div class="control"><input id="card_plataforma" type="text" placeholder="Ex.: iFood, Goomer, Anota Aí…"></div>
+            </div>
+            <div class="field">
+              <label for="card_login">Login</label>
+              <div class="control"><input id="card_login" type="text" placeholder="Usuário ou e-mail da plataforma"></div>
+            </div>
+            <div class="field has-pass">
+              <label for="card_senha">Senha</label>
+              <div class="control">
+                <input id="card_senha" type="password" placeholder="••••••••" autocomplete="off">
+                <button type="button" class="toggle-pass" aria-label="Mostrar senha"></button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="card_link">Link do cardápio</label>
+              <div class="control"><input id="card_link" type="url" placeholder="https://…"></div>
+            </div>
+            <div class="field col-2">
+              <label for="card_obs">Observações</label>
+              <div class="control"><textarea id="card_obs" placeholder="Qualquer detalhe importante sobre o cardápio."></textarea></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STEP 4 ===== -->
+      <section class="step-panel card" data-step="3">
+        <div class="card-head">
+          <span class="eyebrow">Etapa 04</span>
+          <h1 class="font-display">Google Meu Negócio</h1>
+          <p>É o que faz seu negócio aparecer no Google e no Maps. Esses dados são essenciais.</p>
+        </div>
+        <div class="grid">
+          <div class="field col-2">
+            <label for="g_link">Link da localização no Google</label>
+            <div class="control"><input id="g_link" type="url" placeholder="Cole o link do seu negócio no Google Maps"></div>
+            <span class="hint">Pesquise seu negócio no Google Maps e use “Compartilhar”.</span>
+          </div>
+          <div class="field">
+            <label for="g_email">E-mail de acesso</label>
+            <div class="control"><input id="g_email" type="email" placeholder="conta@gmail.com"></div>
+          </div>
+          <div class="field has-pass">
+            <label for="g_senha">Senha</label>
+            <div class="control">
+              <input id="g_senha" type="password" placeholder="••••••••" autocomplete="off">
+              <button type="button" class="toggle-pass" aria-label="Mostrar senha"></button>
+            </div>
+          </div>
+          <div class="field col-2">
+            <label for="g_admin">Você tem acesso administrativo?</label>
+            <div class="control"><select id="g_admin">
+              <option value="">Selecione</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+              <option value="Não sei">Não sei</option>
+            </select></div>
+          </div>
+          <div class="note">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <p>Se preferir, você pode compartilhar uma <b>senha temporária</b> ou alterá-la após a configuração inicial.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STEP 5 ===== -->
+      <section class="step-panel card" data-step="4">
+        <div class="card-head">
+          <span class="eyebrow">Etapa 05</span>
+          <h1 class="font-display">WhatsApp Business</h1>
+          <p>O WhatsApp do seu negócio: usamos para catálogo, atendimento e campanhas.</p>
+        </div>
+        <div class="grid">
+          <div class="field col-2">
+            <label for="wb_numero">Número do WhatsApp Business da empresa</label>
+            <div class="control"><input id="wb_numero" type="tel" inputmode="tel" placeholder="(00) 00000-0000"></div>
+          </div>
+          <div class="field">
+            <label for="wb_ativo">O número está ativo?</label>
+            <div class="control"><select id="wb_ativo">
+              <option value="">Selecione</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+            </select></div>
+          </div>
+          <div class="field">
+            <label for="wb_catalogo">Possui catálogo configurado?</label>
+            <div class="control"><select id="wb_catalogo">
+              <option value="">Selecione</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+            </select></div>
+          </div>
+          <div class="field col-2">
+            <label for="wb_obs">Observações</label>
+            <div class="control"><textarea id="wb_obs" placeholder="Ex.: número usado também no pessoal, conta verificada, etc."></textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STEP 6 ===== -->
+      <section class="step-panel card" data-step="5">
+        <div class="card-head">
+          <span class="eyebrow">Etapa 06</span>
+          <h1 class="font-display">Horários de funcionamento</h1>
+          <p>Conhecer sua rotina nos ajuda a planejar publicações e campanhas no melhor momento.</p>
+        </div>
+        <div class="grid">
+          <div class="field col-2">
+            <label for="hor_func">Dias e horários de funcionamento</label>
+            <div class="control"><textarea id="hor_func" placeholder="Ex.: Seg a Sex 11h–15h e 18h–23h • Sáb e Dom 11h–00h"></textarea></div>
+          </div>
+          <div class="field">
+            <label for="hor_maior">Dias de maior movimento</label>
+            <div class="control"><input id="hor_maior" type="text" placeholder="Ex.: Sexta e Sábado"></div>
+          </div>
+          <div class="field">
+            <label for="hor_menor">Dias de menor movimento</label>
+            <div class="control"><input id="hor_menor" type="text" placeholder="Ex.: Segunda e Terça"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STEP 7 ===== -->
+      <section class="step-panel card" data-step="6">
+        <div class="card-head">
+          <span class="eyebrow">Etapa 07</span>
+          <h1 class="font-display">Concorrentes</h1>
+          <p>Indique perfis de concorrentes que você admira ou observa. Ajuda na nossa estratégia.</p>
+        </div>
+        <div class="grid">
+          <div class="field col-2">
+            <label for="con_1">Instagram do concorrente 1</label>
+            <div class="control"><input id="con_1" type="text" placeholder="@perfil ou link do Instagram"></div>
+          </div>
+          <div class="field col-2">
+            <label for="con_2">Instagram do concorrente 2</label>
+            <div class="control"><input id="con_2" type="text" placeholder="@perfil ou link do Instagram"></div>
+          </div>
+          <div class="field col-2">
+            <label for="con_3">Instagram do concorrente 3</label>
+            <div class="control"><input id="con_3" type="text" placeholder="@perfil ou link do Instagram"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STEP 8 ===== -->
+      <section class="step-panel card" data-step="7">
+        <div class="card-head">
+          <span class="eyebrow">Etapa 08</span>
+          <h1 class="font-display">Observações finais</h1>
+          <p>Algo que devemos saber? Metas, preferências, datas importantes — conte para a gente.</p>
+        </div>
+        <div class="grid">
+          <div class="field col-2">
+            <label for="obs_final">Observações finais</label>
+            <div class="control"><textarea id="obs_final" style="min-height:130px" placeholder="Escreva aqui qualquer informação adicional que considerar importante."></textarea></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== STEP 9 — REVIEW ===== -->
+      <section class="step-panel card" data-step="8">
+        <div class="card-head review-head">
+          <span class="eyebrow">Etapa 09 — Revisão</span>
+          <h1 class="font-display">Confira antes de enviar</h1>
+          <p>Revise suas respostas. Toque em <b>Editar</b> em qualquer seção para ajustar antes do envio.</p>
+        </div>
+
+        <div class="note" style="margin-bottom:6px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <p>Lembrete: se preferir, você pode compartilhar <b>senhas temporárias</b> ou alterá-las após a configuração inicial.</p>
+        </div>
+
+        <div class="review-grid" id="reviewGrid"></div>
+
+        <div class="send-panel">
+          <h3 class="font-display">Enviar para o franqueado</h3>
+          <p>Escolha como prefere enviar suas respostas. Recomendamos WhatsApp ou E-mail.</p>
+          <div class="send-grid">
+            <button type="button" class="btn btn-gold" id="btnWhats">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.5A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.9.9-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-5.8c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5 0-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3c-.3.3-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.8 2.7 4.3 3.8 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.4-.3z"/></svg>
+              Enviar pelo WhatsApp
+            </button>
+            <button type="button" class="btn btn-primary" id="btnEmail">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              Enviar por E-mail
+            </button>
+            <button type="button" class="btn btn-ghost" id="btnPdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+              Baixar PDF
+            </button>
+            <button type="button" class="btn btn-ghost" id="btnCopy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copiar respostas
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- NAV -->
+      <div class="nav">
+        <button type="button" class="btn btn-ghost is-hidden" id="btnPrev">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          Voltar
+        </button>
+        <button type="button" class="btn btn-primary" id="btnNext">
+          Avançar
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </form>
+
+    <div class="footer-note">
+      Suas informações são confidenciais e usadas apenas para a configuração dos seus canais.
+      <br><button type="button" class="restart" id="btnRestart">Limpar tudo e recomeçar</button>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span id="toastMsg">Copiado!</span></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Configuração das etapas e campos ---------- */
+  const STEPS = [
+    "Dados do estabelecimento",
+    "Redes sociais",
+    "Cardápio digital",
+    "Google Meu Negócio",
+    "WhatsApp Business",
+    "Horários",
+    "Concorrentes",
+    "Observações finais",
+    "Revisão"
+  ];
+  const TOTAL = STEPS.length;          // 9 (inclui revisão)
+  const FORM_STEPS = TOTAL - 1;        // 8 etapas de preenchimento
+  const REVIEW_INDEX = TOTAL - 1;
+
+  // Estrutura usada para resumo / PDF / revisão
+  const SCHEMA = [
+    { title:"Dados do estabelecimento", step:0, fields:[
+      ["estab_nome","Estabelecimento"],
+      ["resp_nome","Responsável"],
+      ["resp_whats","WhatsApp do responsável"],
+      ["resp_email","E-mail do responsável"],
+      ["fran_nome","Franqueado responsável"],
+      ["fran_contato","Contato do franqueado"],
+    ]},
+    { title:"Acessos — Facebook", step:1, fields:[
+      ["fb_login","Login"],
+      ["fb_senha","Senha", true],
+      ["fb_obs","Observações"],
+    ]},
+    { title:"Acessos — Instagram", step:1, fields:[
+      ["ig_login","Login"],
+      ["ig_senha","Senha", true],
+      ["ig_obs","Observações"],
+    ]},
+    { title:"Cardápio digital", step:2, fields:[
+      ["card_possui","Possui cardápio digital?"],
+      ["card_plataforma","Plataforma"],
+      ["card_login","Login"],
+      ["card_senha","Senha", true],
+      ["card_link","Link do cardápio"],
+      ["card_obs","Observações"],
+    ]},
+    { title:"Google Meu Negócio", step:3, fields:[
+      ["g_link","Link da localização"],
+      ["g_email","E-mail de acesso"],
+      ["g_senha","Senha", true],
+      ["g_admin","Acesso administrativo?"],
+    ]},
+    { title:"WhatsApp Business", step:4, fields:[
+      ["wb_numero","Número da empresa"],
+      ["wb_ativo","Número ativo?"],
+      ["wb_catalogo","Catálogo configurado?"],
+      ["wb_obs","Observações"],
+    ]},
+    { title:"Horários de funcionamento", step:5, fields:[
+      ["hor_func","Dias e horários"],
+      ["hor_maior","Maior movimento"],
+      ["hor_menor","Menor movimento"],
+    ]},
+    { title:"Concorrentes", step:6, fields:[
+      ["con_1","Concorrente 1"],
+      ["con_2","Concorrente 2"],
+      ["con_3","Concorrente 3"],
+    ]},
+    { title:"Observações finais", step:7, fields:[
+      ["obs_final","Observações"],
+    ]},
+  ];
+
+  const STORAGE_KEY = "alpha_onboarding_v1";
+  let current = 0;
+
+  const $  = (s,el=document)=>el.querySelector(s);
+  const $$ = (s,el=document)=>Array.from(el.querySelectorAll(s));
+  const panels = $$(".step-panel");
+  const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+
+  /* ---------- localStorage (com proteção) ---------- */
+  function getAllInputs(){ return $$("#form input, #form select, #form textarea"); }
+  function saveState(){
+    try{
+      const data = {};
+      getAllInputs().forEach(el=>{ if(el.id) data[el.id]=el.value; });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      flashAutosave();
+    }catch(e){ /* ambiente sem localStorage: segue funcionando */ }
+  }
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      const data = JSON.parse(raw);
+      Object.keys(data).forEach(id=>{ const el=document.getElementById(id); if(el) el.value=data[id]; });
+    }catch(e){}
+  }
+  let autosaveTimer;
+  function flashAutosave(){
+    const el = $("#autosave");
+    if(!el) return;
+    el.style.opacity = "1";
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(()=>{ el.style.opacity="0"; }, 1400);
+  }
+
+  /* ---------- Stepper (desktop) + segmentos (mobile) ---------- */
+  function buildStepper(){
+    const ol = $("#stepper");
+    ol.innerHTML = "";
+    STEPS.forEach((name,i)=>{
+      const li = document.createElement("li");
+      li.dataset.idx = i;
+      li.innerHTML = `<span class="step-dot">${String(i+1).padStart(2,"0")}</span><span class="step-label">${name}</span>`;
+      li.addEventListener("click", ()=>{ if(i<=maxReached) goTo(i); });
+      ol.appendChild(li);
+    });
+    const seg = $("#segTrack");
+    seg.innerHTML = "";
+    for(let i=0;i<TOTAL;i++){ const d=document.createElement("div"); d.className="seg"; seg.appendChild(d); }
+  }
+  let maxReached = 0;
+
+  function paintProgress(){
+    // stepper
+    $$("#stepper li").forEach((li,i)=>{
+      li.classList.toggle("is-active", i===current);
+      li.classList.toggle("is-done", i<current);
+      li.style.cursor = (i<=maxReached) ? "pointer" : "default";
+    });
+    // mobile segments
+    $$("#segTrack .seg").forEach((s,i)=>{
+      s.classList.toggle("done", i<current);
+      s.classList.toggle("current", i===current);
+    });
+    // bars + labels
+    const pct = Math.round((current/(TOTAL-1))*100);
+    $("#progressFill").style.width = pct+"%";
+    $("#mStepCount").textContent = `Etapa ${current+1} de ${TOTAL}`;
+    $("#mStepName").textContent = STEPS[current];
+    const eb = current===REVIEW_INDEX ? "Etapa 09 — Revisão" : `Etapa ${String(current+1).padStart(2,"0")} — ${STEPS[current]}`;
+    $("#dEyebrow").textContent = eb;
+  }
+
+  /* ---------- Navegação ---------- */
+  function showStep(i){
+    panels.forEach(p=>p.classList.toggle("active", Number(p.dataset.step)===i));
+    current = i;
+    maxReached = Math.max(maxReached, i);
+    // botões
+    $("#btnPrev").classList.toggle("is-hidden", i===0);
+    const next = $("#btnNext");
+    if(i===REVIEW_INDEX){ next.style.display="none"; }
+    else { next.style.display="inline-flex"; next.innerHTML = (i===FORM_STEPS-1)
+        ? 'Revisar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>'
+        : 'Avançar <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>'; }
+    paintProgress();
+    if(i===REVIEW_INDEX) buildReview();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  function goTo(i){ if(i<0||i>=TOTAL) return; showStep(i); }
+  function next(){ if(validateStep(current)){ goTo(current+1); saveState(); } }
+  function prev(){ goTo(current-1); }
+
+  /* ---------- Validação ---------- */
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function validateStep(step){
+    const panel = panels.find(p=>Number(p.dataset.step)===step);
+    if(!panel) return true;
+    let ok = true, firstBad=null;
+    $$("[data-validate]", panel).forEach(field=>{
+      const input = $("input,select,textarea", field);
+      if(!input) return;
+      const v = input.value.trim();
+      let bad = !v;
+      if(!bad && field.dataset.type==="email") bad = !emailRe.test(v);
+      field.classList.toggle("invalid", bad);
+      if(bad){ ok=false; if(!firstBad) firstBad=input; }
+    });
+    if(firstBad){ firstBad.focus(); firstBad.scrollIntoView({block:"center",behavior:"smooth"}); }
+    return ok;
+  }
+  // limpar erro ao digitar
+  document.addEventListener("input", e=>{
+    const field = e.target.closest("[data-validate]");
+    if(field && field.classList.contains("invalid")) field.classList.remove("invalid");
+  });
+
+  /* ---------- Mostrar/ocultar senha ---------- */
+  const eyeOpen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const eyeOff  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c6.5 0 10 7 10 7a18 18 0 0 1-2.2 3.2M6.6 6.6A18 18 0 0 0 2 11s3.5 7 10 7a10.9 10.9 0 0 0 4-.8"/><path d="m2 2 20 20"/></svg>';
+  $$(".toggle-pass").forEach(btn=>{
+    btn.innerHTML = eyeOpen;
+    btn.addEventListener("click",()=>{
+      const input = btn.previousElementSibling;
+      const show = input.type==="password";
+      input.type = show ? "text" : "password";
+      btn.innerHTML = show ? eyeOff : eyeOpen;
+      btn.setAttribute("aria-label", show ? "Ocultar senha" : "Mostrar senha");
+    });
+  });
+
+  /* ---------- Campo condicional (cardápio) ---------- */
+  const cardSelect = $("#card_possui");
+  function syncCardapio(){ $("#cardapioFields").classList.toggle("show", cardSelect.value==="Sim"); }
+  cardSelect.addEventListener("change", syncCardapio);
+
+  /* ---------- Coleta de dados estruturada ---------- */
+  function collectGroups(){
+    const cardapioSim = val("card_possui")==="Sim";
+    return SCHEMA.map(group=>{
+      let fields = group.fields;
+      // Se não possui cardápio, mostra só a pergunta
+      if(group.title==="Cardápio digital" && !cardapioSim){
+        fields = [["card_possui","Possui cardápio digital?"]];
+      }
+      return {
+        title: group.title,
+        step: group.step,
+        rows: fields.map(f=>({ label:f[1], value:val(f[0]), secret:!!f[2] }))
+      };
+    });
+  }
+
+  /* ---------- Tela de revisão ---------- */
+  function buildReview(){
+    const wrap = $("#reviewGrid");
+    wrap.innerHTML = "";
+    collectGroups().forEach((g,gi)=>{
+      const card = document.createElement("div");
+      card.className = "rev-card";
+      let rows = "";
+      g.rows.forEach(r=>{
+        const empty = !r.value;
+        const cls = empty ? "empty" : (r.secret ? "secret" : "");
+        const shown = empty ? "Não informado" : escapeHtml(r.value);
+        rows += `<dt>${escapeHtml(r.label)}</dt><dd class="${cls}">${shown}</dd>`;
+      });
+      card.innerHTML = `
+        <div class="rev-card-head">
+          <h3><span class="num">${String(gi+1).padStart(2,"0")}</span>${escapeHtml(g.title)}</h3>
+          <button type="button" class="edit-link" data-goto="${g.step}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+            Editar
+          </button>
+        </div>
+        <dl class="rev-rows">${rows}</dl>`;
+      wrap.appendChild(card);
+    });
+    $$(".edit-link", wrap).forEach(b=> b.addEventListener("click",()=> goTo(Number(b.dataset.goto)) ));
+  }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  /* ---------- Texto de resumo (WhatsApp / E-mail / Copiar) ---------- */
+  function buildSummaryText(){
+    const estab = val("estab_nome") || "Estabelecimento";
+    const date = new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    let t = `*ALPHA ASSESSORIA — FORMULÁRIO DE ACESSOS*\n`;
+    t += `Estabelecimento: ${estab}\n`;
+    t += `Preenchido em: ${date}\n`;
+    t += `────────────────────\n`;
+    collectGroups().forEach(g=>{
+      t += `\n*${g.title.toUpperCase()}*\n`;
+      g.rows.forEach(r=>{ t += `• ${r.label}: ${r.value || "—"}\n`; });
+    });
+    t += `\n────────────────────\n`;
+    t += `Observação de segurança: senhas podem ser temporárias ou alteradas após a configuração inicial.`;
+    return t;
+  }
+
+  /* ---------- Detecção de contato do franqueado ---------- */
+  function franqueadoPhone(){
+    const raw = val("fran_contato");
+    const digits = raw.replace(/\D/g,"");
+    if(digits.length<10) return null;
+    return digits.startsWith("55") ? digits : "55"+digits;
+  }
+  function franqueadoEmail(){
+    const raw = val("fran_contato");
+    return raw.includes("@") && emailRe.test(raw) ? raw : "";
+  }
+
+  /* ---------- Ações de envio ---------- */
+  $("#btnWhats").addEventListener("click", ()=>{
+    saveState();
+    const estab = val("estab_nome") || "o estabelecimento";
+    const intro = `Olá, segue o formulário de acessos preenchido pelo cliente ${estab}.\n\n`;
+    const text = encodeURIComponent(intro + buildSummaryText());
+    const phone = franqueadoPhone();
+    const url = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+    window.open(url, "_blank");
+    toast("Abrindo o WhatsApp…");
+  });
+
+  $("#btnEmail").addEventListener("click", ()=>{
+    saveState();
+    const estab = val("estab_nome") || "Estabelecimento";
+    const subject = encodeURIComponent(`Formulário de Acessos — ${estab}`);
+    const intro = `Olá, segue o formulário de acessos preenchido pelo cliente ${estab}.\n\n`;
+    const body = encodeURIComponent((intro + buildSummaryText()).replace(/\*/g,""));
+    const to = franqueadoEmail();
+    window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    toast("Abrindo seu e-mail…");
+  });
+
+  $("#btnCopy").addEventListener("click", async ()=>{
+    const text = buildSummaryText().replace(/\*/g,"");
+    try{
+      await navigator.clipboard.writeText(text);
+      toast("Respostas copiadas!");
+    }catch(e){
+      const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
+      ta.select(); try{ document.execCommand("copy"); toast("Respostas copiadas!"); }catch(_){ toast("Não foi possível copiar."); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  /* ---------- PDF ---------- */
+  $("#btnPdf").addEventListener("click", ()=>{
+    if(!(window.jspdf && window.jspdf.jsPDF)){
+      toast("Geração de PDF disponível ao publicar a página.");
+      return;
+    }
+    generatePDF();
+    toast("Gerando PDF…");
+  });
+
+  function generatePDF(){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit:"pt", format:"a4" });
+    const PW = doc.internal.pageSize.getWidth();
+    const PH = doc.internal.pageSize.getHeight();
+    const M = 48;
+    let y = 0;
+
+    const GOLD=[200,144,44], INK=[22,24,30], MUT=[110,112,122], LINE=[225,226,230];
+
+    function header(){
+      doc.setFillColor(...INK); doc.rect(0,0,PW,92,"F");
+      // marca (triângulo A)
+      doc.setFillColor(...GOLD);
+      doc.triangle(M, 58, M+11, 34, M+22, 58, "F");
+      doc.setTextColor(255,255,255);
+      doc.setFont("helvetica","bold"); doc.setFontSize(20);
+      doc.text("ALPHA ASSESSORIA", M+34, 48);
+      doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(224,166,54);
+      doc.text("FORMULÁRIO DE ACESSOS E ONBOARDING", M+34, 66);
+      y = 124;
+    }
+    function footer(){
+      const pages = doc.internal.getNumberOfPages();
+      for(let p=1;p<=pages;p++){
+        doc.setPage(p);
+        doc.setDrawColor(...LINE); doc.setLineWidth(0.5);
+        doc.line(M, PH-40, PW-M, PH-40);
+        doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(...MUT);
+        doc.text("Alpha Assessoria — documento confidencial", M, PH-26);
+        doc.text(`Página ${p} de ${pages}`, PW-M, PH-26, {align:"right"});
+      }
+    }
+    function ensure(h){ if(y+h > PH-60){ doc.addPage(); y=48; } }
+
+    header();
+
+    // Bloco de identificação
+    const estab = val("estab_nome") || "—";
+    const date = new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    doc.setFont("helvetica","bold"); doc.setFontSize(15); doc.setTextColor(...INK);
+    doc.text(estab, M, y); y+=18;
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(...MUT);
+    doc.text(`Preenchido em ${date}`, M, y); y+=22;
+    doc.setDrawColor(...GOLD); doc.setLineWidth(2); doc.line(M, y, M+60, y); y+=22;
+
+    collectGroups().forEach(g=>{
+      ensure(46);
+      // título da seção
+      doc.setFillColor(247,239,221); doc.roundedRect(M, y-13, PW-M*2, 24, 4, 4, "F");
+      doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(...[158,111,24]);
+      doc.text(g.title.toUpperCase(), M+10, y+3);
+      y+=30;
+
+      const labelX = M+10, valX = M+180, valW = PW-M-valX-6;
+      g.rows.forEach(r=>{
+        const value = r.value || "Não informado";
+        const lines = doc.splitTextToSize(value, valW);
+        const rowH = Math.max(16, lines.length*13 + 4);
+        ensure(rowH);
+        doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(...INK);
+        doc.text(r.label, labelX, y);
+        doc.setFont("helvetica","normal"); doc.setFontSize(9.5);
+        doc.setTextColor( r.value ? 40 : 150, r.value?42:154, r.value?48:162 );
+        doc.text(lines, valX, y);
+        y += rowH;
+        doc.setDrawColor(...LINE); doc.setLineWidth(0.4); doc.line(M, y-4, PW-M, y-4);
+      });
+      y+=14;
+    });
+
+    // Nota de segurança
+    ensure(50);
+    doc.setFillColor(251,246,236); doc.roundedRect(M, y-8, PW-M*2, 38, 6, 6, "F");
+    doc.setFont("helvetica","italic"); doc.setFontSize(8.8); doc.setTextColor(...[107,90,48]);
+    const sec = doc.splitTextToSize("Observação de segurança: o cliente pode compartilhar senhas temporárias ou alterá-las após a configuração inicial dos canais.", PW-M*2-20);
+    doc.text(sec, M+10, y+8);
+
+    footer();
+    const safe = (val("estab_nome")||"alpha").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    doc.save(`acessos-${safe||"alpha"}.pdf`);
+  }
+
+  /* ---------- Toast ---------- */
+  let toastTimer;
+  function toast(msg){
+    $("#toastMsg").textContent = msg;
+    const t = $("#toast"); t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
+  }
+
+  /* ---------- Recomeçar ---------- */
+  $("#btnRestart").addEventListener("click", ()=>{
+    if(!confirm("Tem certeza? Isso apaga todas as respostas preenchidas neste dispositivo.")) return;
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    getAllInputs().forEach(el=>{ el.value=""; });
+    syncCardapio(); maxReached=0; goTo(0);
+    toast("Formulário reiniciado.");
+  });
+
+  /* ---------- Eventos de navegação ---------- */
+  $("#btnNext").addEventListener("click", next);
+  $("#btnPrev").addEventListener("click", prev);
+  document.addEventListener("input", ()=>{ clearTimeout(window.__sv); window.__sv=setTimeout(saveState,500); });
+
+  /* ---------- Init ---------- */
+  loadState();
+  buildStepper();
+  syncCardapio();
+  showStep(0);
+})();
+</script>
+</body>
+</html>
